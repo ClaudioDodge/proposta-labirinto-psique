@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Proposta Labirinto da Psique | Protegido</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #fefaf5 0%, #f7f2eb 100%);
+      color: #2c241e;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* TELA DE LOGIN */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a1410 0%, #2c241e 100%);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s ease;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 245, 0.98);
+      border-radius: 2rem;
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
+      border: 1px solid #e0c8ad;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-card i {
+      font-size: 4rem;
+      color: #c58542;
+      margin-bottom: 1rem;
+    }
+
+    .login-card h2 {
+      font-size: 1.8rem;
+      color: #4e3624;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-card p {
+      color: #7f6957;
+      margin-bottom: 1.8rem;
+      font-size: 0.9rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+      border: 2px solid #e9dfd3;
+      border-radius: 3rem;
+      margin-bottom: 1.2rem;
+      outline: none;
+      transition: 0.2s;
+      font-family: 'Inter', sans-serif;
+      text-align: center;
+    }
+
+    .login-card input:focus {
+      border-color: #c58542;
+      box-shadow: 0 0 0 3px rgba(197, 133, 66, 0.2);
+    }
+
+    .login-card button {
+      background: #9f6e42;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 100%;
+      transition: 0.2s;
+    }
+
+    .login-card button:hover {
+      background: #b8824e;
+      transform: scale(1.02);
+    }
+
+    .error-msg {
+      color: #d9534f;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    /* CONTEÚDO PRINCIPAL (inicialmente oculto) */
+    .main-content {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .main-content.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    /* ESTILOS DO CONTEÚDO (seu design original) */
+    .bg-soft-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" opacity="0.03"><path fill="none" stroke="%23b48c5c" stroke-width="1.2" d="M100 100 L700 100 M100 200 L700 200 M100 300 L700 300 M100 400 L700 400 M100 500 L700 500 M100 600 L700 600 M100 700 L700 700 M200 100 L200 700 M300 100 L300 700 M400 100 L400 700 M500 100 L500 700 M600 100 L600 700 M700 100 L700 700"/><circle cx="400" cy="400" r="80" stroke="%23d4a373" stroke-width="1.2" fill="none"/><path d="M400 320 L400 480 M320 400 L480 400" stroke="%23bc8f60" stroke-width="1"/></svg>');
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.8rem 4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-light {
+      background: #ffffffef;
+      backdrop-filter: blur(2px);
+      border-radius: 1.8rem;
+      border: 1px solid #e9dfd3;
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .card-light:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 30px -14px rgba(0, 0, 0, 0.12);
+      border-color: #dcc9b2;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      font-size: 3rem;
+      background: linear-gradient(130deg, #4e3624, #b47c48);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      margin-bottom: 1rem;
+      border-left: 5px solid #d6a16e;
+      padding-left: 1rem;
+      color: #2f241b;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      color: #4c351f;
+      margin: 0.5rem 0;
+    }
+
+    .badge-date {
+      background: #f1e7dd;
+      display: inline-flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 1.3rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #624a33;
+    }
+
+    .grid-2cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .pillar-card {
+      background: #fdf9f3;
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      border-left: 4px solid #e0ad7a;
+      margin-top: 0.6rem;
+    }
+
+    .icon-gold {
+      color: #c58542;
+      margin-right: 8px;
+    }
+
+    .timeline-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-top: 1rem;
+    }
+
+    .timeline-phase {
+      flex: 1;
+      min-width: 180px;
+      background: #fdf8f2;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      border: 1px solid #ecdbba;
+    }
+
+    .btn-proposta {
+      background: #9f6e42;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn-proposta:hover {
+      background: #b8824e;
+      transform: scale(1.01);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+    }
+
+    .investment-table {
+      background: #fefbf7;
+      border-radius: 1.2rem;
+      padding: 0.8rem 1.2rem;
+      border: 1px solid #ebdfd1;
+    }
+
+    .investment-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5d8ca;
+      padding: 0.85rem 0;
+      font-weight: 500;
+    }
+
+    .total-row {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #a66f3e;
+      border-top: 2px solid #dbbc97;
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #7f6957;
+      border-top: 1px solid #e1d3c6;
+      padding-top: 2rem;
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 1rem; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.4rem; }
+    }
+
+    .list-check {
+      list-style: none;
+      padding-left: 0;
+    }
+    .list-check li {
+      margin: 0.5rem 0;
+    }
+    .list-check li i {
+      color: #c58542;
+      width: 24px;
+    }
+
+    .contact-info {
+      background: #fdf7f0;
+      border-radius: 1rem;
+      padding: 0.8rem 1rem;
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+      border: 1px solid #e8d9ca;
+    }
+    .contact-info span {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .contact-info i {
+      color: #c58542;
+      margin-right: 6px;
+    }
+
+    @media print {
+      body { background: white; }
+      .bg-soft-pattern { display: none; }
+      .btn-proposta { display: none !important; }
+      .card-light { background: white; border: 1px solid #ddd; box-shadow: none; }
+      h1 { color: #4e3624; background: none; -webkit-text-fill-color: #4e3624; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TELA DE PROTEÇÃO POR SENHA -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <i class="fas fa-lock"></i>
+    <h2>Proposta Protegida</h2>
+    <p>Esta proposta é confidencial.<br>Insira a senha para aceder ao conteúdo.</p>
+    <input type="password" id="senhaInput" placeholder="Digite a senha" autocomplete="off">
+    <button id="btnAcessar"><i class="fas fa-key"></i> Aceder</button>
+    <div class="error-msg" id="errorMsg">
+      <i class="fas fa-exclamation-circle"></i> Senha incorreta. Tente novamente.
+    </div>
+  </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL (só aparece após senha correta) -->
+<div class="main-content" id="mainContent">
+  <div class="bg-soft-pattern"></div>
+  <div class="container">
+    <!-- cabeçalho hero claro -->
+    <div class="card-light" style="padding: 2rem 2rem 1.8rem 2rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;">
+        <div>
+          <span style="background: #ede3d7; padding: 0.2rem 1rem; border-radius: 40px; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px;"><i class="fas fa-brain"></i> ESTRATÉGIA · MARKETING · LANÇAMENTO</span>
+          <h1 style="margin: 0.6rem 0 0.2rem;">Labirinto da Psique</h1>
+          <p style="font-size: 1.1rem; color: #7f6242; font-weight: 500;">Henda Manjolo | Manjolo Inspirando Mentes</p>
+        </div>
+        <div class="badge-date">
+          <span><i class="fas fa-calendar-alt"></i> 29 de Junho 2026 · 18h00</span>
+          <span><i class="fas fa-map-marker-alt"></i> União dos Escritores Angolanos</span>
+        </div>
+      </div>
+      <hr style="margin: 1.5rem 0; border-color: #ece0d2;">
+      <p style="font-size: 1rem; max-width: 90%;"><i class="fas fa-quote-left icon-gold"></i> O lançamento de um livro não representa apenas a apresentação de uma obra literária, mas também a construção de uma marca pessoal, a criação de uma comunidade de leitores e o posicionamento da autora no mercado literário. A presente estratégia visa garantir visibilidade, notoriedade e resultados concretos para <strong>"Labirinto da Psique"</strong>, fortalecendo simultaneamente a marca <strong>Manjolo Inspirando Mentes</strong>.</p>
+    </div>
+
+    <!-- OBJECTIVOS + POSICIONAMENTO -->
+    <div class="grid-2cols">
+      <div class="card-light" style="padding: 1.8rem;">
+        <h2><i class="fas fa-bullseye icon-gold"></i> Objectivos da Campanha</h2>
+        <p style="margin-top: 0.5rem; font-weight: 700;">🎯 Objectivo Principal</p>
+        <p>Posicionar Henda Manjolo como uma voz relevante da literatura angolana e impulsionar as vendas da obra "Labirinto da Psique".</p>
+        <ul class="list-check" style="margin-top: 1rem;">
+          <li><i class="fas fa-check-circle"></i> Construir presença digital da autora</li>
+          <li><i class="fas fa-check-circle"></i> Criar comunidade de leitores e seguidores</li>
+          <li><i class="fas fa-check-circle"></i> Gerar expectativa antes do lançamento</li>
+          <li><i class="fas fa-check-circle"></i> Promover o evento de apresentação</li>
+          <li><i class="fas fa-check-circle"></i> Potenciar vendas durante e após o lançamento</li>
+          <li><i class="fas fa-check-circle"></i> Base de contactos para futuros projectos</li>
+        </ul>
+      </div>
+      <div class="card-light" style="padding: 1.8rem;">
+        <h2><i class="fas fa-crown icon-gold"></i> Posicionamento da Marca</h2>
+        <div class="pillar-card">
+          <p style="font-weight: 700;"><i class="fas fa-feather-alt"></i> Conceito:</p>
+          <p><em>"Labirinto da Psique: uma viagem pelas profundezas da mente, das emoções e da alma humana."</em></p>
+        </div>
+        <div class="pillar-card">
+          <p><strong>Slogan Principal</strong><br>“Porque compreender a mente é descobrir novos caminhos para a vida.”</p>
+          <p style="margin-top: 0.6rem;"><strong>Slogan Alternativo</strong><br>“Toda mente guarda um labirinto. Estás preparado para entrar?”</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canais de comunicação -->
+    <div class="card-light" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <h2><i class="fas fa-share-alt icon-gold"></i> Canais de Comunicação</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 0.8rem;">
+        <span><i class="fab fa-facebook-f"></i> Facebook: Manjolo Inspirando Mentes</span>
+        <span><i class="fab fa-instagram"></i> Instagram: @hendamanjolo</span>
+        <span><i class="fab fa-tiktok"></i> TikTok: @hendamanjolo</span>
+        <span><i class="fab fa-linkedin-in"></i> LinkedIn (perfil autora)</span>
+        <span><i class="fab fa-whatsapp"></i> WhatsApp Business (catálogo/reservas)</span>
+      </div>
+    </div>
+
+    <!-- Plano de conteúdos 21 dias -->
+    <div class="card-light" style="padding: 1.8rem; margin-bottom: 2rem;">
+      <h2><i class="fas fa-calendar-week icon-gold"></i> Plano de Conteúdos · 21 dias</h2>
+      <div class="timeline-grid">
+        <div class="timeline-phase"><span style="background:#dfb282; padding:0.2rem 0.8rem; border-radius: 30px; font-weight:600;">🔥 Fase 1</span><br><strong>Despertar Curiosidade</strong><br>Dias 1–7: quem é Henda, inspiração, bastidores, frases marcantes. <br><span style="font-size:0.8rem;">1 Reel/dia · 2 stories · 1 post estático</span></div>
+        <div class="timeline-phase"><span style="background:#dfb282; padding:0.2rem 0.8rem; border-radius: 30px; font-weight:600;">📚 Fase 2</span><br><strong>Construção de Autoridade</strong><br>Dias 8–14: trechos da obra, reflexões mente humana, temas cristãos, depoimentos.</div>
+        <div class="timeline-phase"><span style="background:#dfb282; padding:0.2rem 0.8rem; border-radius: 30px; font-weight:600;">🎯 Fase 3</span><br><strong>Conversão</strong><br>Dias 15–29: contagem regressiva, convites, bastidores, chamada para reserva.<br>2 Reels/dia · 5 stories · 1 carrossel</div>
+      </div>
+      <div style="margin-top: 1.2rem; background: #fef7ef; border-radius: 1rem; padding: 1rem;">
+        <p><strong>Cronograma Semanal:</strong> Seg (Frase inspiradora) · Ter (Vídeo autora) · Qua (Reflexão mente) · Qui (Curiosidade) · Sex (Convite) · Sáb (Bastidores) · Dom (Mensagem inspiracional)</p>
+      </div>
+    </div>
+
+    <!-- Publicidade + Materiais + Experiência do Evento -->
+    <div class="grid-2cols">
+      <div class="card-light" style="padding: 1.8rem;">
+        <h3><i class="fas fa-chart-line icon-gold"></i> Publicidade Digital</h3>
+        <ul class="list-check">
+          <li><strong>Reconhecimento</strong> (50.000 Kz) – Leitores, professores, escritores</li>
+          <li><strong>Divulgação do Evento</strong> (30.000 Kz) – confirmações de presença</li>
+          <li><strong>Conversão</strong> (30.000 Kz) – reservas e vendas</li>
+        </ul>
+        <h3 style="margin-top: 1.5rem;"><i class="fas fa-palette icon-gold"></i> Materiais de Comunicação</h3>
+        <p>2 Roll-Ups · Banner Palco · Photocall · Flyers · Marcadores de Livros · Cartões QR Code</p>
+        <h3 style="margin-top: 1rem;"><i class="fas fa-video icon-gold"></i> Vídeos Promocionais</h3>
+        <p>Vídeo institucional (60s), vídeos para redes sociais, bastidores, contagem regressiva, vídeo de apresentação para o evento.</p>
+      </div>
+      <div class="card-light" style="padding: 1.8rem;">
+        <h3><i class="fas fa-calendar-check icon-gold"></i> Experiência do Evento</h3>
+        <div style="display: grid; gap: 0.35rem; margin-top: 0.5rem;">
+          <p><strong>17h00</strong> · Recepção · Música ambiente · Fotografias</p>
+          <p><strong>18h00</strong> · Abertura oficial (Mestre de Cerimónias)</p>
+          <p><strong>18h15</strong> · Apresentação da Autora · história e mensagem</p>
+          <p><strong>18h30</strong> · Conversa Literária (entrevista conduzida)</p>
+          <p><strong>19h00</strong> · Interacção com o público · Q&A</p>
+          <p><strong>19h20</strong> · Lançamento Oficial da obra</p>
+          <p><strong>19h30</strong> · Sessão de Autógrafos · venda e assinatura</p>
+          <p><strong>20h00</strong> · Networking e encerramento</p>
+        </div>
+        <h3 style="margin-top: 1rem;"><i class="fas fa-camera-retro icon-gold"></i> Activação de Marca</h3>
+        <p>Espaço Instagramável, Mural de Reflexão (“Qual o maior desafio da sua mente?”), QR Code interactivo para redes sociais e compra.</p>
+      </div>
+    </div>
+
+    <!-- INVESTIMENTO TOTAL -->
+    <div class="card-light" style="padding: 1.8rem; margin: 1.5rem 0;">
+      <h2><i class="fas fa-coins icon-gold"></i> Investimento · Estratégia Completa</h2>
+      <div class="investment-table">
+        <div class="investment-row"><span>📈 Desenvolvimento Campanha Marketing & Comunicação (planeamento, gestão conteúdos, design gráfico, redes sociais)</span><span><strong>150.000 Kz</strong></span></div>
+        <div class="investment-row"><span>📱 Publicidade Digital (Facebook/Instagram Ads)</span><span><strong>110.000 Kz</strong></span></div>
+        <div class="investment-row"><span>🖨️ Materiais de Comunicação (Roll-ups, Banner, Photocall, Flyers, Marcadores, QR cards)</span><span><strong>140.000 Kz</strong></span></div>
+        <div class="investment-row"><span>🎬 Produção Audiovisual (vídeos promocionais, edição, institucional)</span><span><strong>80.000 Kz</strong></span></div>
+        <div class="investment-row"><span>⚙️ Reserva Operacional</span><span><strong>50.000 Kz</strong></span></div>
+        <div class="investment-row total-row"><span>💎 INVESTIMENTO TOTAL</span><span><strong>530.000 Kz</strong></span></div>
+      </div>
+    </div>
+
+    <!-- Responsável pelo Projecto + Dados de contacto atualizados -->
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; margin-top: 1rem;">
+      <div class="card-light" style="flex:1; padding: 1.5rem;">
+        <i class="fas fa-user-tie fa-2x icon-gold"></i>
+        <h3 style="margin: 0.5rem 0;">Responsável pela Proposta</h3>
+        <p style="font-weight: 700; font-size: 1.2rem;">Cláudio Dodge</p>
+        <p>Marketing Estratégico · Branding · Comunicação Digital · Produção de Conteúdo</p>
+        <div class="contact-info" style="margin-top: 1rem;">
+          <span><i class="fas fa-envelope"></i> claudio.dadge@gmail.com</span>
+          <span><i class="fas fa-phone-alt"></i> 930 041 795</span>
+          <span><i class="fab fa-whatsapp"></i> +244 930 041 795</span>
+        </div>
+        <p style="margin-top: 0.8rem; font-size: 0.85rem; color:#7f6242;"><i class="fas fa-info-circle"></i> Disponível para alinhamento de próximos passos e esclarecimentos</p>
+      </div>
+      <div class="card-light" style="flex:1; padding: 1.5rem;">
+        <i class="fas fa-clock fa-2x icon-gold"></i>
+        <h3>Próximos passos</h3>
+        <p>✓ Alinhamento final da identidade visual<br>✓ Calendarização de conteúdos pré-lançamento<br>✓ Briefing para produção audiovisual e materiais<br>✓ Lançamento dia <strong>29/06/2026 - 18h00 UEA</strong></p>
+        <button class="btn-proposta" id="btnExportarPDF" style="margin-top: 1rem; background:#9f6e42;"><i class="fas fa-file-pdf"></i> Exportar Proposta em PDF</button>
+      </div>
+    </div>
+
+    <footer>
+      <p><i class="far fa-copyright"></i> Dadge Estratégia & Marketing · Proposta desenvolvida para Henda Manjolo | Manjolo Inspirando Mentes<br>
+      “Porque compreender a mente é descobrir novos caminhos para a vida.”<br>
+      <span style="font-size:0.75rem;">Cláudio Dodge - claudio.dadge@gmail.com | 930041795</span>
+      </p>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ⚠️ ALTERE A SENHA AQUI ⚠️
+    const SENHA_CORRETA = "labirinto2026";
+    
+    const loginOverlay = document.getElementById('loginOverlay');
+    const mainContent = document.getElementById('mainContent');
+    const senhaInput = document.getElementById('senhaInput');
+    const btnAcessar = document.getElementById('btnAcessar');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    function verificarSenha() {
+      const senhaDigitada = senhaInput.value;
+      
+      if (senhaDigitada === SENHA_CORRETA) {
+        // Senha correta - libera o conteúdo
+        loginOverlay.style.opacity = '0';
+        setTimeout(() => {
+          loginOverlay.style.display = 'none';
+          mainContent.classList.add('visible');
+        }, 500);
+      } else {
+        // Senha incorreta
+        errorMsg.style.display = 'block';
+        senhaInput.style.borderColor = '#d9534f';
+        senhaInput.value = '';
+        setTimeout(() => {
+          errorMsg.style.display = 'none';
+          senhaInput.style.borderColor = '#e9dfd3';
+        }, 3000);
+      }
+    }
+    
+    btnAcessar.addEventListener('click', verificarSenha);
+    
+    senhaInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        verificarSenha();
+      }
+    });
+    
+    // Função do PDF (mantida)
+    const exportBtn = document.getElementById('btnExportarPDF');
+    if(exportBtn) {
+      exportBtn.addEventListener('click', function() {
+        const style = document.createElement('style');
+        style.textContent = `
+          @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card-light { break-inside: avoid; page-break-inside: avoid; margin-bottom: 1.2rem; }
+            .btn-proposta { display: none !important; }
+            .container { padding: 0.4cm; }
+          }
+        `;
+        document.head.appendChild(style);
+        window.print();
+        setTimeout(() => document.head.removeChild(style), 1000);
+      });
+    }
+  })();
+</script>
+</body>
+</html>
